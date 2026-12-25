@@ -281,7 +281,7 @@ begin
   end if;
 
   loop
-    v_invite_code := 'DENT-' || upper(substr(encode(gen_random_bytes(3), 'hex'), 1, 4));
+    v_invite_code := 'DENT-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 4));
     exit when not exists (select 1 from public.clinics where invite_code = v_invite_code);
   end loop;
 

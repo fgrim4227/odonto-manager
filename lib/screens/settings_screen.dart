@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/clinic_controller.dart';
+import '../controllers/theme_controller.dart';
 import '../models/appointment.dart';
 import '../models/clinic_member.dart';
 import '../models/clinic_settings.dart';
@@ -14,9 +15,11 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.controller,
+    required this.themeController,
   });
 
   final ClinicController controller;
+  final ThemeController themeController;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -149,11 +152,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Color en la agenda',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -321,9 +324,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
       children: [
         Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Apariencia',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimaryOf(context),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Elige entre tema claro, oscuro o automático del sistema.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textSecondaryOf(context),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListenableBuilder(
+                  listenable: widget.themeController,
+                  builder: (context, _) {
+                    return SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_rounded, size: 17),
+                          label: Text('Sistema'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_rounded, size: 17),
+                          label: Text('Claro'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_rounded, size: 17),
+                          label: Text('Oscuro'),
+                        ),
+                      ],
+                      selected: {widget.themeController.themeMode},
+                      onSelectionChanged: (selection) {
+                        widget.themeController.setThemeMode(selection.first);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
           color: isCloud
-              ? AppTheme.primaryTealSoft
-              : const Color(0xFFF8FAFC),
+              ? AppTheme.tealSoftOf(context)
+              : AppTheme.cardOf(context),
           child: ListTile(
             contentPadding: const EdgeInsets.all(14),
             leading: CircleAvatar(
@@ -595,13 +654,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     return ActionChip(
                       label: Text(
                         token,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryTealDark,
+                          color: AppTheme.tealStrongOf(context),
                         ),
                       ),
-                      backgroundColor: AppTheme.primaryTealSoft,
+                      backgroundColor: AppTheme.tealSoftOf(context),
                       onPressed: () => _insertToken(token),
                     );
                   }).toList(),
@@ -629,17 +688,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCF8C6),
+                    color: AppTheme.whatsAppBubbleBgOf(context),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: AppTheme.whatsAppDark.withValues(alpha: 0.25),
+                      color: AppTheme.whatsAppDark.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Text(
                     previewMessage,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
-                      color: Color(0xFF111827),
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                 ),

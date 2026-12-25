@@ -229,8 +229,16 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
         : const <Appointment>[];
 
     final lockedPatient = widget.initialPatient != null;
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final teal = AppTheme.tealOf(context);
+    final tealSoft = AppTheme.tealSoftOf(context);
+    final border = AppTheme.borderOf(context);
+    final surfaceBg = AppTheme.surfaceOf(context);
 
-    return Padding(
+    return SafeArea(
+      top: false,
+      child: Padding(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
       child: SingleChildScrollView(
         child: Form(
@@ -244,17 +252,18 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: textSecondary.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Registrar pago',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -262,22 +271,23 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryTealSoft,
+                    color: tealSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.person_rounded,
-                        color: AppTheme.primaryTeal,
+                        color: teal,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           widget.initialPatient!.fullName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
+                            color: textPrimary,
                           ),
                         ),
                       ),
@@ -288,14 +298,16 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryTealSoft,
+                    color: tealSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor: AppTheme.primaryTeal,
+                        backgroundColor: AppTheme.isDark(context)
+                            ? AppTheme.darkPrimaryTealButton
+                            : AppTheme.primaryTeal,
                         foregroundColor: Colors.white,
                         child: Text(
                           _selectedPatient!.initials,
@@ -309,7 +321,10 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                       Expanded(
                         child: Text(
                           _selectedPatient!.fullName,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: textPrimary,
+                          ),
                         ),
                       ),
                       TextButton(
@@ -446,12 +461,12 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
               ),
               const SizedBox(height: 14),
               if (widget.controller.activeMembers.length > 1) ...[
-                const Text(
+                Text(
                   'Odontólogo (opcional)',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: textSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -476,12 +491,12 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                 ),
                 const SizedBox(height: 14),
               ],
-              const Text(
+              Text(
                 'Método de pago',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: textSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -517,12 +532,12 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Captura / Comprobante de pago',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: textSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -530,9 +545,9 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
+                    color: surfaceBg,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.cardBorder),
+                    border: Border.all(color: border),
                   ),
                   child: Column(
                     children: [
@@ -601,6 +616,7 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }

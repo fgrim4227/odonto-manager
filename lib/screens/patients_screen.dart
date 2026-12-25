@@ -83,9 +83,9 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 results.length == 1
                     ? '1 paciente'
                     : '${results.length} pacientes',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                   fontSize: 13,
                 ),
               ),
@@ -93,8 +93,8 @@ class _PatientsScreenState extends State<PatientsScreen> {
               if (widget.controller.patients.isNotEmpty && _query.isNotEmpty)
                 Text(
                   'de ${widget.controller.patients.length} en total',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
+                  style: TextStyle(
+                    color: AppTheme.textSecondaryOf(context),
                     fontSize: 12,
                   ),
                 ),
@@ -112,23 +112,26 @@ class _PatientsScreenState extends State<PatientsScreen> {
                         Icon(
                           Icons.people_outline_rounded,
                           size: 48,
-                          color: AppTheme.primaryTeal.withValues(alpha: 0.45),
+                          color: AppTheme.tealOf(context).withValues(alpha: 0.55),
                         ),
                         const SizedBox(height: 10),
                         Text(
                           _query.isEmpty
                               ? 'Aún no hay pacientes registrados'
                               : 'No se encontraron pacientes',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Toca "Nuevo paciente" o agenda una cita para agregarlos.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppTheme.textSecondary),
+                          style: TextStyle(
+                            color: AppTheme.textSecondaryOf(context),
+                          ),
                         ),
                       ],
                     ),
@@ -151,8 +154,8 @@ class _PatientsScreenState extends State<PatientsScreen> {
                           vertical: 6,
                         ),
                         leading: CircleAvatar(
-                          backgroundColor: AppTheme.primaryTealSoft,
-                          foregroundColor: AppTheme.primaryTealDark,
+                          backgroundColor: AppTheme.tealSoftOf(context),
+                          foregroundColor: AppTheme.tealStrongOf(context),
                           child: Text(
                             patient.initials,
                             style: const TextStyle(fontWeight: FontWeight.w700),
@@ -177,15 +180,15 @@ class _PatientsScreenState extends State<PatientsScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.warningBg,
+                                  color: AppTheme.warningBgOf(context),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Alerta',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.warningAmber,
+                                    color: AppTheme.warningTextOf(context),
                                   ),
                                 ),
                               ),

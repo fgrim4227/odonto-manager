@@ -79,7 +79,9 @@ class PatientDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: Center(
+          body: SafeArea(
+            top: false,
+            child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 960),
               child: ListView(
@@ -141,30 +143,30 @@ class PatientDetailScreen extends StatelessWidget {
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: AppTheme.warningBg,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.warning_amber_rounded,
-                                    color: AppTheme.warningAmber,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Alerta médica / Alergias: ${patient.allergies}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF78350F),
-                                        fontSize: 13,
-                                      ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.warningBgOf(context),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: AppTheme.warningTextOf(context),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Alerta médica / Alergias: ${patient.allergies}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.warningTextOf(context),
+                                      fontSize: 13,
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
+                            ),
                             ),
                           ],
                           if (patient.notes.isNotEmpty) ...[
@@ -383,7 +385,7 @@ class PatientDetailScreen extends StatelessWidget {
                                   'Ref: ${pay.reference}',
                               ].join(' • '),
                             ),
-                            trailing: pay.hasReceipt
+                        trailing: pay.hasReceipt
                                 ? IconButton(
                                     tooltip: 'Ver captura',
                                     icon: const Icon(Icons.zoom_in_rounded),
@@ -398,6 +400,7 @@ class PatientDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         );
       },

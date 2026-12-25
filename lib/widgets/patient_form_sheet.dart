@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/clinic_controller.dart';
 import '../models/patient.dart';
+import '../theme/app_theme.dart';
 
 /// Formulario en hoja modal inferior para crear o editar un paciente.
 class PatientFormSheet extends StatefulWidget {
@@ -99,34 +100,39 @@ class _PatientFormSheetState extends State<PatientFormSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: textSecondary.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                _isEditing ? 'Editar paciente' : 'Nuevo paciente',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 16),
+                Text(
+                  _isEditing ? 'Editar paciente' : 'Nuevo paciente',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: textPrimary,
+                  ),
                 ),
-              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _nameCtrl,
@@ -201,6 +207,7 @@ class _PatientFormSheetState extends State<PatientFormSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }

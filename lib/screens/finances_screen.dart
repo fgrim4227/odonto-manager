@@ -100,8 +100,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
                 label: 'Hoy',
                 value: formatUsd(widget.controller.totalIncomeToday),
                 icon: Icons.today_rounded,
-                color: AppTheme.primaryTeal,
-                bgColor: AppTheme.primaryTealSoft,
+                color: AppTheme.tealOf(context),
+                bgColor: AppTheme.tealSoftOf(context),
               ),
             ),
             const SizedBox(width: 8),
@@ -110,8 +110,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
                 label: 'Este mes',
                 value: formatUsd(widget.controller.totalIncomeThisMonth),
                 icon: Icons.calendar_month_rounded,
-                color: const Color(0xFF15803D),
-                bgColor: const Color(0xFFDCFCE7),
+                color: AppTheme.successTextOf(context),
+                bgColor: AppTheme.successBgOf(context),
               ),
             ),
             const SizedBox(width: 8),
@@ -120,8 +120,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
                 label: 'Por cobrar',
                 value: formatUsd(widget.controller.totalPendingReceivables),
                 icon: Icons.hourglass_bottom_rounded,
-                color: AppTheme.warningAmber,
-                bgColor: AppTheme.warningBg,
+                color: AppTheme.warningTextOf(context),
+                bgColor: AppTheme.warningBgOf(context),
               ),
             ),
           ],
@@ -211,9 +211,9 @@ class _FinancesScreenState extends State<FinancesScreen> {
             const Spacer(),
             Text(
               'Subtotal: ${formatUsd(filteredTotal)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: AppTheme.primaryTealDark,
+                color: AppTheme.tealStrongOf(context),
               ),
             ),
           ],
@@ -298,12 +298,12 @@ class _FinancesScreenState extends State<FinancesScreen> {
                           width: 58,
                           height: 58,
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryTealSoft,
+                            color: AppTheme.tealSoftOf(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
                             pay.method.icon,
-                            color: AppTheme.primaryTeal,
+                            color: AppTheme.tealOf(context),
                           ),
                         ),
                       const SizedBox(width: 12),
@@ -325,10 +325,10 @@ class _FinancesScreenState extends State<FinancesScreen> {
                                 ),
                                 Text(
                                   formatUsd(pay.amountUsd),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF15803D),
+                                    color: AppTheme.successTextOf(context),
                                   ),
                                 ),
                               ],
@@ -345,10 +345,10 @@ class _FinancesScreenState extends State<FinancesScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.surfaceBackground,
+                                    color: AppTheme.surfaceOf(context),
                                     borderRadius: BorderRadius.circular(6),
                                     border:
-                                        Border.all(color: AppTheme.cardBorder),
+                                        Border.all(color: AppTheme.borderOf(context)),
                                   ),
                                   child: Text(
                                     pay.method.label,
@@ -477,18 +477,18 @@ class _MetricCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             ),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
                 fontWeight: FontWeight.w500,
               ),
             ),

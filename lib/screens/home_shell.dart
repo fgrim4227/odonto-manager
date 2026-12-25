@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/clinic_controller.dart';
+import '../controllers/theme_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/appointment_form_sheet.dart';
 import '../widgets/patient_form_sheet.dart';
@@ -11,15 +12,17 @@ import 'finances_screen.dart';
 import 'patients_screen.dart';
 import 'settings_screen.dart';
 
-/// Contenedor principal con barra inferior de navegación, indicador de nube
-/// y botón flotante contextual.
+/// Contenedor principal con barra inferior de navegación, toggle de modo oscuro,
+/// indicador de nube y botón flotante contextual.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     required this.controller,
+    required this.themeController,
   });
 
   final ClinicController controller;
+  final ThemeController themeController;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -44,11 +47,15 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  Widget? _buildFab() {
+  Widget? _buildFab(BuildContext context) {
+    final bg = AppTheme.isDark(context)
+        ? AppTheme.darkPrimaryTealButton
+        : AppTheme.primaryTeal;
+
     switch (_currentIndex) {
       case 0:
         return FloatingActionButton.extended(
-          backgroundColor: AppTheme.primaryTeal,
+          backgroundColor: bg,
           foregroundColor: Colors.white,
           onPressed: () {
             AppointmentFormSheet.show(
@@ -62,7 +69,7 @@ class _HomeShellState extends State<HomeShell> {
         );
       case 1:
         return FloatingActionButton.extended(
-          backgroundColor: AppTheme.primaryTeal,
+          backgroundColor: bg,
           foregroundColor: Colors.white,
           onPressed: () {
             PatientFormSheet.show(
@@ -75,7 +82,7 @@ class _HomeShellState extends State<HomeShell> {
         );
       case 2:
         return FloatingActionButton.extended(
-          backgroundColor: AppTheme.primaryTeal,
+          backgroundColor: bg,
           foregroundColor: Colors.white,
           onPressed: () {
             PaymentFormSheet.show(
@@ -98,6 +105,10 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, _) {
         final controller = widget.controller;
         final isCloud = controller.isCloudConnected;
+        final isDark = AppTheme.isDark(context);
+        final teal = AppTheme.tealOf(context);
+        final tealSoft = AppTheme.tealSoftOf(context);
+        final textSecondary = AppTheme.textSecondaryOf(context);
 
         Widget body;
         if (controller.isLoading) {
@@ -111,7 +122,10 @@ class _HomeShellState extends State<HomeShell> {
             ),
             PatientsScreen(controller: controller),
             FinancesScreen(controller: controller),
-            SettingsScreen(controller: controller),
+            SettingsScreen(
+              controller: controller,
+              themeController: widget.themeController,
+            ),
           ];
           body = IndexedStack(
             index: _currentIndex,
@@ -127,12 +141,12 @@ class _HomeShellState extends State<HomeShell> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryTealSoft,
+                      color: tealSoft,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.medical_services_rounded,
-                      color: AppTheme.primaryTeal,
+                      color: teal,
                       size: 20,
                     ),
                   ),
@@ -149,17 +163,28 @@ class _HomeShellState extends State<HomeShell> {
             actions: [
               if (_currentIndex == 0)
                 TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: teal),
                   onPressed: () => setState(() => _selectedDay = DateTime.now()),
                   icon: const Icon(Icons.today_rounded, size: 18),
                   label: const Text('Hoy'),
                 ),
+              IconButton(
+                tooltip: isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
+                  color: isDark ? const Color(0xFFFDE68A) : textSecondary,
+                ),
+                onPressed: () => widget.themeController.toggleLightDark(
+                  MediaQuery.platformBrightnessOf(context),
+                ),
+              ),
               IconButton(
                 tooltip: isCloud
                     ? 'Sincronizado con Supabase'
                     : 'Modo local (toca para conectar nube)',
                 icon: Icon(
                   isCloud ? Icons.cloud_done_rounded : Icons.cloud_off_outlined,
-                  color: isCloud ? AppTheme.primaryTeal : AppTheme.textSecondary,
+                  color: isCloud ? teal : textSecondary,
                 ),
                 onPressed: () {
                   Navigator.of(context).push(
@@ -175,10 +200,10 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               if (controller.storageError != null)
                 MaterialBanner(
-                  backgroundColor: AppTheme.warningBg,
+                  backgroundColor: AppTheme.warningBgOf(context),
                   content: Text(
                     controller.storageError!,
-                    style: const TextStyle(color: Color(0xFF78350F)),
+                    style: TextStyle(color: AppTheme.warningTextOf(context)),
                   ),
                   actions: [
                     TextButton(
@@ -197,7 +222,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ],
           ),
-          floatingActionButton: controller.isLoading ? null : _buildFab(),
+          floatingActionButton: controller.isLoading ? null : _buildFab(context),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _currentIndex,
             onDestinationSelected: (index) =>

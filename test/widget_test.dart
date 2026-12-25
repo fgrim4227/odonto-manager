@@ -1,5 +1,6 @@
 import 'package:client_manager/config/supabase_config.dart';
 import 'package:client_manager/controllers/clinic_controller.dart';
+import 'package:client_manager/controllers/theme_controller.dart';
 import 'package:client_manager/data/clinic_repository.dart';
 import 'package:client_manager/main.dart';
 import 'package:client_manager/models/appointment.dart';
@@ -7,7 +8,10 @@ import 'package:client_manager/models/clinic_member.dart';
 import 'package:client_manager/models/clinic_settings.dart';
 import 'package:client_manager/models/payment.dart';
 import 'package:client_manager/services/whatsapp_service.dart';
+import 'package:client_manager/theme/app_theme.dart';
 import 'package:client_manager/widgets/patient_autocomplete_field.dart';
+import 'package:client_manager/widgets/time_picker_sheet.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -227,9 +231,39 @@ void main() {
     });
   });
 
+  group('Theme and contrast', () {
+    test('ThemeController toggles cleanly between light and dark modes',
+        () async {
+      final themeCtrl = ThemeController(initialMode: ThemeMode.light);
+      expect(themeCtrl.themeMode, ThemeMode.light);
+
+      await themeCtrl.toggleLightDark(Brightness.light);
+      expect(themeCtrl.themeMode, ThemeMode.dark);
+
+      await themeCtrl.toggleLightDark(Brightness.dark);
+      expect(themeCtrl.themeMode, ThemeMode.light);
+    });
+
+    test('Chip labels have explicit high-contrast colors in light and dark themes',
+        () {
+      expect(
+        AppTheme.lightTheme.chipTheme.labelStyle?.color,
+        AppTheme.textPrimary,
+      );
+      expect(
+        AppTheme.lightTheme.chipTheme.secondaryLabelStyle?.color,
+        AppTheme.primaryTealDark,
+      );
+      expect(
+        AppTheme.darkTheme.chipTheme.labelStyle?.color,
+        AppTheme.darkTextPrimary,
+      );
+    });
+  });
+
   group('DentalAgendaApp Widget', () {
     testWidgets(
-        'renders 4 tabs, doctor filter chips, autocomplete, and cloud sync screen',
+        'renders 4 tabs, doctor filter chips, autocomplete, 12h time picker, and cloud sync screen',
         (WidgetTester tester) async {
       final repo = InMemoryClinicRepository();
       final controller = ClinicController(repository: repo);
@@ -253,7 +287,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PatientAutocompleteField), findsOneWidget);
 
-      // Cerrar modal.
+      // Abrir el nuevo selector de hora 12h AM/PM (sin el reloj doble 24h).
+      final timeButton = find.byIcon(Icons.access_time_rounded);
+      await tester.ensureVisible(timeButton);
+      await tester.tap(timeButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerSheet), findsOneWidget);
+      expect(find.text('Seleccionar hora'), findsOneWidget);
+      expect(find.text('Confirmar'), findsOneWidget);
+
+      // Confirmar hora y cerrar modal de cita.
+      await tester.tap(find.text('Confirmar'));
+      await tester.pumpAndSettle();
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
 
@@ -267,11 +312,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Por cobrar'), findsOneWidget);
 
-      // Navegar a Ajustes y abrir Sincronización en la nube.
+      // Navegar a Ajustes, verificar selector de tema y abrir Sincronización en la nube.
       await tester.tap(find.text('Ajustes'));
       await tester.pumpAndSettle();
-      expect(find.text('Sincronización en la nube (Supabase)'), findsOneWidget);
-
+      expect(find.text('Apariencia'), findsOneWidget);
+      expect(find.text('Oscuro'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sincronización en la nube (Supabase)'));
       await tester.tap(find.text('Sincronización en la nube (Supabase)'));
       await tester.pumpAndSettle();
       expect(find.text('Paso 1: Conectar proyecto Supabase'), findsOneWidget);

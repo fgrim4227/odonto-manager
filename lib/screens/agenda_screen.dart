@@ -114,7 +114,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
       context: context,
       useSafeArea: true,
       builder: (context) {
-        return Padding(
+        return SafeArea(
+          top: false,
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -125,23 +127,24 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.textSecondaryOf(context).withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Estado de la cita',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               Text(
                 '${appointment.patientName} • ${appointment.treatment}',
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
+                style: TextStyle(
+                  color: AppTheme.textSecondaryOf(context),
                   fontSize: 13,
                 ),
               ),
@@ -159,7 +162,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                     status.label,
                     style: TextStyle(
                       fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                      color: AppTheme.textPrimary,
+                      color: isCurrent
+                          ? const Color(0xFF0F172A)
+                          : AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   trailing: isCurrent
@@ -170,6 +175,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
               }),
             ],
           ),
+        ),
         );
       },
     );
@@ -229,9 +235,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.surfaceBackground,
+                        color: AppTheme.surfaceOf(sheetContext),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.cardBorder),
+                        border: Border.all(color: AppTheme.borderOf(sheetContext)),
                       ),
                       child: Row(
                         children: [
@@ -241,8 +247,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                               children: [
                                 Text(
                                   appt.patientName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
+                                    color: AppTheme.textPrimaryOf(sheetContext),
                                   ),
                                 ),
                                 Text(
@@ -252,9 +259,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                                     if (appt.doctorName.isNotEmpty)
                                       appt.doctorName,
                                   ].join(' • '),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
-                                    color: AppTheme.textSecondary,
+                                    color: AppTheme.textSecondaryOf(sheetContext),
                                   ),
                                 ),
                               ],
@@ -403,36 +410,71 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 titleCentered: true,
                 formatButtonVisible: true,
                 formatButtonShowsNext: false,
+                leftChevronIcon: Icon(
+                  Icons.chevron_left_rounded,
+                  color: AppTheme.textPrimaryOf(context),
+                ),
+                rightChevronIcon: Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppTheme.textPrimaryOf(context),
+                ),
                 formatButtonDecoration: BoxDecoration(
-                  color: AppTheme.primaryTealSoft,
+                  color: AppTheme.tealSoftOf(context),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                formatButtonTextStyle: const TextStyle(
-                  color: AppTheme.primaryTeal,
+                formatButtonTextStyle: TextStyle(
+                  color: AppTheme.tealStrongOf(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                 ),
-                titleTextStyle: const TextStyle(
+                titleTextStyle: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
+                ),
+              ),
+              daysOfWeekStyle: DaysOfWeekStyle(
+                weekdayStyle: TextStyle(
+                  color: AppTheme.textSecondaryOf(context),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
+                weekendStyle: TextStyle(
+                  color: AppTheme.tealOf(context),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
                 ),
               ),
               calendarStyle: CalendarStyle(
+                defaultTextStyle: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
+                ),
+                weekendTextStyle: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
+                ),
+                outsideTextStyle: TextStyle(
+                  color: AppTheme.textSecondaryOf(context).withValues(alpha: 0.45),
+                ),
                 todayDecoration: BoxDecoration(
-                  color: AppTheme.primaryTeal.withValues(alpha: 0.2),
+                  color: AppTheme.tealOf(context).withValues(alpha: 0.22),
                   shape: BoxShape.circle,
                 ),
-                todayTextStyle: const TextStyle(
-                  color: AppTheme.primaryTealDark,
+                todayTextStyle: TextStyle(
+                  color: AppTheme.tealStrongOf(context),
                   fontWeight: FontWeight.w700,
                 ),
-                selectedDecoration: const BoxDecoration(
-                  color: AppTheme.primaryTeal,
+                selectedDecoration: BoxDecoration(
+                  color: AppTheme.isDark(context)
+                      ? AppTheme.darkPrimaryTealButton
+                      : AppTheme.primaryTeal,
                   shape: BoxShape.circle,
                 ),
-                markerDecoration: const BoxDecoration(
-                  color: AppTheme.primaryTealDark,
+                selectedTextStyle: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+                markerDecoration: BoxDecoration(
+                  color: AppTheme.tealOf(context),
                   shape: BoxShape.circle,
                 ),
                 markersMaxCount: 3,
@@ -447,25 +489,25 @@ class _AgendaScreenState extends State<AgendaScreen> {
             Expanded(
               child: Text(
                 dayLabel[0].toUpperCase() + dayLabel.substring(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppTheme.primaryTealSoft,
+                color: AppTheme.tealSoftOf(context),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 dayAppointments.length == 1
                     ? '1 cita'
                     : '${dayAppointments.length} citas',
-                style: const TextStyle(
-                  color: AppTheme.primaryTeal,
+                style: TextStyle(
+                  color: AppTheme.tealStrongOf(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                 ),
@@ -483,21 +525,22 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   Icon(
                     Icons.event_available_rounded,
                     size: 46,
-                    color: AppTheme.primaryTeal.withValues(alpha: 0.45),
+                    color: AppTheme.tealOf(context).withValues(alpha: 0.55),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Día libre en la agenda',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Toca "Nueva cita" para agendar un paciente en esta fecha.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: AppTheme.textSecondaryOf(context)),
                   ),
                 ],
               ),
@@ -561,7 +604,7 @@ class _PendingRemindersBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFECFDF5),
+        color: AppTheme.whatsAppBannerBgOf(context),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AppTheme.whatsAppDark.withValues(alpha: 0.35),
@@ -590,18 +633,18 @@ class _PendingRemindersBanner extends StatelessWidget {
                   count == 1
                       ? '1 cita por confirmar (hoy/mañana)'
                       : '$count citas por confirmar (hoy/mañana)',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF064E3B),
+                    color: AppTheme.whatsAppBannerTitleOf(context),
                   ),
                 ),
                 Text(
                   isAutomated
                       ? 'WhatsApp Business API lista para enviar automáticamente.'
                       : 'Envía recordatorio por WhatsApp con un toque.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF065F46),
+                    color: AppTheme.whatsAppBannerSubtitleOf(context),
                   ),
                 ),
               ],
@@ -695,24 +738,24 @@ class _AppointmentCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryTealSoft,
+                    color: AppTheme.tealSoftOf(context),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     children: [
                       Text(
                         startLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: AppTheme.primaryTealDark,
+                          color: AppTheme.tealStrongOf(context),
                         ),
                       ),
                       Text(
                         '${appointment.durationMinutes} min',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppTheme.primaryTeal,
+                          color: AppTheme.tealOf(context),
                         ),
                       ),
                     ],
@@ -725,18 +768,18 @@ class _AppointmentCard extends StatelessWidget {
                     children: [
                       Text(
                         appointment.patientName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         appointment.treatment,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                         ),
                       ),
                       if (appointment.doctorName.isNotEmpty) ...[
@@ -934,29 +977,31 @@ class _AppointmentCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Nota: ${appointment.notes}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                   fontStyle: FontStyle.italic,
                 ),
               ),
             ],
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppTheme.cardBorder),
+            Divider(height: 1, color: AppTheme.borderOf(context)),
             const SizedBox(height: 8),
             Row(
               children: [
                 Text(
                   '$startLabel – $endLabel',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const Spacer(),
                 TextButton.icon(
                   style: TextButton.styleFrom(
-                    foregroundColor: AppTheme.whatsAppDark,
+                    foregroundColor: AppTheme.isDark(context)
+                        ? AppTheme.whatsAppGreen
+                        : AppTheme.whatsAppDark,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
@@ -983,8 +1028,8 @@ class _AppointmentCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 FilledButton.tonalIcon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryTealSoft,
-                    foregroundColor: AppTheme.primaryTealDark,
+                    backgroundColor: AppTheme.tealSoftOf(context),
+                    foregroundColor: AppTheme.tealStrongOf(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,

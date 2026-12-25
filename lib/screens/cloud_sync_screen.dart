@@ -324,54 +324,57 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-                  children: [
-                    if (_errorMessage != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFEE2E2),
-                          borderRadius: BorderRadius.circular(12),
+          : SafeArea(
+              top: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+                    children: [
+                      if (_errorMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.errorBgOf(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _errorMessage!,
+                            style: TextStyle(color: AppTheme.errorTextOf(context)),
+                          ),
                         ),
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(color: Color(0xFF991B1B)),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (_statusMessage != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _statusMessage!,
-                          style: const TextStyle(color: Color(0xFF14532D)),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (isCloudConnected)
-                      _buildConnectedCard(_membership!)
-                    else ...[
-                      _buildStep1ProjectCard(hasClient),
-                      if (hasClient && !isSignedIn) ...[
-                        const SizedBox(height: 14),
-                        _buildStep2AuthCard(),
+                        const SizedBox(height: 12),
                       ],
-                      if (isSignedIn && _membership == null) ...[
-                        const SizedBox(height: 14),
-                        _buildStep3ClinicCard(),
+                      if (_statusMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.successBgOf(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _statusMessage!,
+                            style: TextStyle(color: AppTheme.successTextOf(context)),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (isCloudConnected)
+                        _buildConnectedCard(_membership!)
+                      else ...[
+                        _buildStep1ProjectCard(hasClient),
+                        if (hasClient && !isSignedIn) ...[
+                          const SizedBox(height: 14),
+                          _buildStep2AuthCard(),
+                        ],
+                        if (isSignedIn && _membership == null) ...[
+                          const SizedBox(height: 14),
+                          _buildStep3ClinicCard(),
+                        ],
                       ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -393,13 +396,13 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.primaryTealSoft,
+                  decoration: BoxDecoration(
+                    color: AppTheme.tealSoftOf(context),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.cloud_done_rounded,
-                    color: AppTheme.primaryTeal,
+                    color: AppTheme.tealOf(context),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -407,17 +410,17 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Sincronizado en tiempo real',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryTealDark,
+                          color: AppTheme.tealStrongOf(context),
                         ),
                       ),
                       Text(
                         '${info.clinicName} • ${info.displayName}',
-                        style: const TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(color: AppTheme.textSecondaryOf(context)),
                       ),
                     ],
                   ),
@@ -429,9 +432,9 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceBackground,
+                  color: AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 child: Row(
                   children: [
@@ -439,21 +442,21 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Código para invitar al otro odontólogo:',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                           const SizedBox(height: 4),
                           SelectableText(
                             inviteCode,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.5,
-                              color: AppTheme.primaryTealDark,
+                              color: AppTheme.tealStrongOf(context),
                             ),
                           ),
                         ],

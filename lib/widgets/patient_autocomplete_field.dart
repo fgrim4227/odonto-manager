@@ -4,10 +4,6 @@ import '../models/patient.dart';
 import '../theme/app_theme.dart';
 
 /// Campo reutilizable de autocompletado de pacientes registrados.
-///
-/// Utiliza el widget nativo [Autocomplete] de Flutter para sugerir pacientes
-/// existentes mientras escribes su nombre, teléfono o cédula. Si no existe,
-/// permite seguir escribiendo para registrarlo al instante.
 class PatientAutocompleteField extends StatefulWidget {
   const PatientAutocompleteField({
     super.key,
@@ -45,6 +41,13 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
 
   @override
   Widget build(BuildContext context) {
+    final cardBg = AppTheme.cardOf(context);
+    final border = AppTheme.borderOf(context);
+    final teal = AppTheme.tealOf(context);
+    final tealSoft = AppTheme.tealSoftOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         return Autocomplete<Patient>(
@@ -110,9 +113,13 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
               alignment: Alignment.topLeft,
               child: Material(
                 elevation: 6,
-                shadowColor: Colors.black.withValues(alpha: 0.14),
+                shadowColor: Colors.black.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(14),
-                color: Colors.white,
+                color: cardBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: border),
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: 240,
@@ -122,9 +129,9 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     shrinkWrap: true,
                     itemCount: items.length,
-                    separatorBuilder: (context, index) => const Divider(
+                    separatorBuilder: (context, index) => Divider(
                       height: 1,
-                      color: AppTheme.cardBorder,
+                      color: border,
                     ),
                     itemBuilder: (context, index) {
                       final patient = items[index];
@@ -132,11 +139,11 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
                         dense: true,
                         leading: CircleAvatar(
                           radius: 18,
-                          backgroundColor: AppTheme.primaryTealSoft,
+                          backgroundColor: tealSoft,
                           child: Text(
                             patient.initials,
-                            style: const TextStyle(
-                              color: AppTheme.primaryTeal,
+                            style: TextStyle(
+                              color: teal,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -144,18 +151,18 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
                         ),
                         title: Text(
                           patient.fullName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                            color: textPrimary,
                           ),
                         ),
                         subtitle: Text(
                           patient.documentId.isNotEmpty
                               ? '${patient.phone} • ${patient.documentId}'
                               : patient.phone,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         trailing: patient.hasAllergies
@@ -164,10 +171,10 @@ class _PatientAutocompleteFieldState extends State<PatientAutocompleteField> {
                                 size: 18,
                                 color: AppTheme.warningAmber,
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.north_west_rounded,
                                 size: 16,
-                                color: AppTheme.textSecondary,
+                                color: textSecondary,
                               ),
                         onTap: () => onSelected(patient),
                       );

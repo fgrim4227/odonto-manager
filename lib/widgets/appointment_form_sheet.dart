@@ -7,6 +7,7 @@ import '../models/clinic_member.dart';
 import '../models/patient.dart';
 import '../theme/app_theme.dart';
 import 'patient_autocomplete_field.dart';
+import 'time_picker_sheet.dart';
 
 /// Formulario para agendar o editar una cita odontológica.
 ///
@@ -165,8 +166,8 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await TimePickerSheet.show(
+      context,
       initialTime: _selectedTime,
     );
     if (picked != null) {
@@ -246,8 +247,17 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
 
     final isNewPatient =
         _selectedPatient == null && _typedPatientName.trim().isNotEmpty;
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final teal = AppTheme.tealOf(context);
+    final tealStrong = AppTheme.tealStrongOf(context);
+    final tealSoft = AppTheme.tealSoftOf(context);
+    final warningBg = AppTheme.warningBgOf(context);
+    final warningText = AppTheme.warningTextOf(context);
 
-    return Padding(
+    return SafeArea(
+      top: false,
+      child: Padding(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
       child: SingleChildScrollView(
         child: Form(
@@ -261,7 +271,7 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: textSecondary.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -269,9 +279,10 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
               const SizedBox(height: 16),
               Text(
                 _isEditing ? 'Editar cita' : 'Nueva cita',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -318,30 +329,30 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryTealSoft.withValues(alpha: 0.6),
+                    color: tealSoft.withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.primaryTeal.withValues(alpha: 0.25),
+                      color: teal.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.person_add_alt_1_rounded,
                             size: 16,
-                            color: AppTheme.primaryTeal,
+                            color: teal,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'Paciente nuevo: se guardará automáticamente en tu directorio',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryTealDark,
+                                color: tealStrong,
                               ),
                             ),
                           ),
@@ -380,12 +391,12 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
               ],
               const SizedBox(height: 16),
               if (widget.controller.activeMembers.isNotEmpty) ...[
-                const Text(
+                Text(
                   'Odontólogo asignado',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: textSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -410,12 +421,12 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
                 ),
                 const SizedBox(height: 16),
               ],
-              const Text(
+              Text(
                 'Tratamiento',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: textSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -469,12 +480,12 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Duración:',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textSecondary,
+                      color: textSecondary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -498,27 +509,27 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.warningBg,
+                    color: warningBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.warningAmber.withValues(alpha: 0.4),
+                      color: AppTheme.warningAmber.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.warning_amber_rounded,
-                        color: AppTheme.warningAmber,
+                        color: warningText,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Choque de horario con ${conflicts.map((c) => '${c.patientName} (${DateFormat('h:mm a', 'es_ES').format(c.startTime)})').join(', ')}. Puedes guardar igual o cambiar la hora.',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
-                            color: Color(0xFF78350F),
+                            color: warningText,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -560,6 +571,7 @@ class _AppointmentFormSheetState extends State<AppointmentFormSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -575,17 +587,27 @@ class _SelectedPatientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final teal = AppTheme.tealOf(context);
+    final tealStrong = AppTheme.tealStrongOf(context);
+    final tealSoft = AppTheme.tealSoftOf(context);
+    final cardBg = AppTheme.cardOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final warningText = AppTheme.warningTextOf(context);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.primaryTealSoft,
+        color: tealSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.primaryTeal.withValues(alpha: 0.3)),
+        border: Border.all(color: teal.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: AppTheme.primaryTeal,
+            backgroundColor: AppTheme.isDark(context)
+                ? AppTheme.darkPrimaryTealButton
+                : AppTheme.primaryTeal,
             foregroundColor: Colors.white,
             child: Text(
               patient.initials,
@@ -602,10 +624,10 @@ class _SelectedPatientCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         patient.fullName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          color: AppTheme.textPrimary,
+                          color: textPrimary,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -617,15 +639,15 @@ class _SelectedPatientCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cardBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Registrado',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryTeal,
+                          color: tealStrong,
                         ),
                       ),
                     ),
@@ -634,28 +656,28 @@ class _SelectedPatientCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   patient.phone,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: AppTheme.textSecondary,
+                    color: textSecondary,
                   ),
                 ),
                 if (patient.hasAllergies) ...[
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.warning_amber_rounded,
                         size: 14,
-                        color: AppTheme.warningAmber,
+                        color: warningText,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           'Alerta: ${patient.allergies}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.warningAmber,
+                            color: warningText,
                           ),
                         ),
                       ),
@@ -666,6 +688,7 @@ class _SelectedPatientCard extends StatelessWidget {
             ),
           ),
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: tealStrong),
             onPressed: onChange,
             child: const Text('Cambiar'),
           ),
