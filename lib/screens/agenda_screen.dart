@@ -82,6 +82,10 @@ class _AgendaScreenState extends State<AgendaScreen> {
             content: Text(
               result?.message ??
                   'No se pudo enviar automáticamente. Usa "Abrir chat manual" desde el menú.',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         );
@@ -335,7 +339,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
         DateFormat("EEEE d 'de' MMMM", 'es_ES').format(widget.selectedDay);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 116),
       children: [
         if (activeMembers.length > 1) ...[
           SingleChildScrollView(

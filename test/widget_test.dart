@@ -6,7 +6,9 @@ import 'package:client_manager/main.dart';
 import 'package:client_manager/models/appointment.dart';
 import 'package:client_manager/models/clinic_member.dart';
 import 'package:client_manager/models/clinic_settings.dart';
+import 'package:client_manager/models/patient.dart';
 import 'package:client_manager/models/payment.dart';
+import 'package:client_manager/services/cloud_sync_service.dart';
 import 'package:client_manager/services/whatsapp_service.dart';
 import 'package:client_manager/theme/app_theme.dart';
 import 'package:client_manager/widgets/patient_autocomplete_field.dart';
@@ -228,6 +230,77 @@ void main() {
 
       await controller.deleteMember(doc2.id);
       expect(controller.members.length, 1);
+    });
+  });
+
+  group('CloudSyncService migration', () {
+    test('remaps unknown local doctor IDs and clears dangling appointment refs',
+        () async {
+      final localRepo = InMemoryClinicRepository();
+      final cloudRepo = InMemoryClinicRepository();
+
+      // En la nube solo existe "Dr Francisco" con id cloud-doc-1.
+      const cloudDoctor = ClinicMember(
+        id: 'cloud-doc-1',
+        clinicId: 'clinic-1',
+        displayName: 'Dr Francisco',
+        role: ClinicRole.owner,
+      );
+      await cloudRepo.upsertMember(cloudDoctor);
+
+      // En local hay un paciente, una cita con un doctor local viejo,
+      // y un pago apuntando a un doctor viejo y a una cita inexistente.
+      final patient = Patient(
+        id: 'pat-1',
+        fullName: 'Elena Rodríguez',
+        phone: '0412-5554321',
+        createdAt: DateTime(2026, 12, 20),
+      );
+      await localRepo.upsertPatient(patient);
+
+      final appt = Appointment(
+        id: 'appt-1',
+        patientId: 'pat-1',
+        patientName: 'Elena Rodríguez',
+        patientPhone: '0412-5554321',
+        startTime: DateTime(2026, 12, 26, 10, 0),
+        treatment: 'Resina / Caries',
+        doctorId: 'local-demo-doc-999',
+        doctorName: 'Dra. Titular',
+      );
+      await localRepo.upsertAppointment(appt);
+
+      final payment = Payment(
+        id: 'pay-1',
+        patientId: 'pat-1',
+        patientName: 'Elena Rodríguez',
+        appointmentId: 'missing-appt-id',
+        amountUsd: 45,
+        method: PaymentMethod.pagoMovil,
+        paidAt: DateTime(2026, 12, 25),
+        doctorId: 'local-demo-doc-999',
+        doctorName: 'Dra. Titular',
+      );
+      await localRepo.upsertPayment(payment);
+
+      final migrated = await CloudSyncService.migrateBetweenRepositories(
+        localRepo: localRepo,
+        cloudRepo: cloudRepo,
+        fallbackDoctorId: cloudDoctor.id,
+        fallbackDoctorName: cloudDoctor.displayName,
+      );
+
+      expect(migrated, 3);
+      final cloudAppts = await cloudRepo.loadAppointments();
+      expect(cloudAppts.length, 1);
+      expect(cloudAppts.first.doctorId, 'cloud-doc-1');
+      expect(cloudAppts.first.doctorName, 'Dr Francisco');
+
+      final cloudPayments = await cloudRepo.loadPayments();
+      expect(cloudPayments.length, 1);
+      expect(cloudPayments.first.doctorId, 'cloud-doc-1');
+      expect(cloudPayments.first.doctorName, 'Dr Francisco');
+      expect(cloudPayments.first.appointmentId, isNull);
     });
   });
 

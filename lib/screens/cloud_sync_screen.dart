@@ -265,6 +265,8 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
       final count = await service.migrateLocalDataToCloud(
         localRepo: LocalClinicRepository(),
         cloudRepo: repo,
+        fallbackDoctorId: _membership?.memberId,
+        fallbackDoctorName: _membership?.displayName,
       );
       await widget.controller.refreshFromRepository();
       setState(() {

@@ -1,7 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/local_clinic_repository.dart';
-import '../data/supabase_clinic_repository.dart';
+import '../data/clinic_repository.dart';
 import '../models/clinic_member.dart';
 
 /// Información de la membresía del usuario autenticado en un consultorio compartido.
@@ -24,7 +23,7 @@ class ClinicMembershipInfo {
 }
 
 /// Servicio de autenticación, creación/unión a consultorios compartidos
-/// y migración de datos locales hacia Supabase.
+/// y migración segura de datos locales hacia Supabase.
 class CloudSyncService {
   CloudSyncService(this.client);
 
@@ -149,28 +148,99 @@ class CloudSyncService {
   }
 
   /// Sube los pacientes, citas y pagos locales (incluyendo capturas) hacia Supabase.
-  /// Devuelve el total de registros migrados.
+  /// Reasigna automáticamente los `doctorId` locales inexistentes al odontólogo
+  /// activo en la nube para evitar errores de clave foránea (`23503`).
   Future<int> migrateLocalDataToCloud({
-    required LocalClinicRepository localRepo,
-    required SupabaseClinicRepository cloudRepo,
+    required ClinicRepository localRepo,
+    required ClinicRepository cloudRepo,
+    String? fallbackDoctorId,
+    String? fallbackDoctorName,
+  }) {
+    return migrateBetweenRepositories(
+      localRepo: localRepo,
+      cloudRepo: cloudRepo,
+      fallbackDoctorId: fallbackDoctorId,
+      fallbackDoctorName: fallbackDoctorName,
+    );
+  }
+
+  /// Lógica pura de migración entre dos [ClinicRepository] (facilita pruebas unitarias).
+  static Future<int> migrateBetweenRepositories({
+    required ClinicRepository localRepo,
+    required ClinicRepository cloudRepo,
+    String? fallbackDoctorId,
+    String? fallbackDoctorName,
   }) async {
-    final patients = await localRepo.loadPatients();
-    final appointments = await localRepo.loadAppointments();
-    final payments = await localRepo.loadPayments();
+    final cloudMembers = await cloudRepo.loadMembers();
+    final validMemberIds = cloudMembers.map((m) => m.id).toSet();
+
+    String resolvedDoctorId = '';
+    String resolvedDoctorName = '';
+    if (fallbackDoctorId != null && validMemberIds.contains(fallbackDoctorId)) {
+      resolvedDoctorId = fallbackDoctorId;
+      resolvedDoctorName = fallbackDoctorName ??
+          cloudMembers
+              .firstWhere((m) => m.id == fallbackDoctorId)
+              .displayName;
+    } else if (cloudMembers.isNotEmpty) {
+      resolvedDoctorId = cloudMembers.first.id;
+      resolvedDoctorName = cloudMembers.first.displayName;
+    }
+
+    final localPatients = await localRepo.loadPatients();
+    final localAppointments = await localRepo.loadAppointments();
+    final localPayments = await localRepo.loadPayments();
+
+    final existingCloudPatients = await cloudRepo.loadPatients();
+    final validPatientIds = existingCloudPatients.map((p) => p.id).toSet();
 
     var migrated = 0;
-    if (patients.isNotEmpty) {
-      await cloudRepo.savePatients(patients);
-      migrated += patients.length;
+    if (localPatients.isNotEmpty) {
+      await cloudRepo.savePatients(localPatients);
+      validPatientIds.addAll(localPatients.map((p) => p.id));
+      migrated += localPatients.length;
     }
-    if (appointments.isNotEmpty) {
-      await cloudRepo.saveAppointments(appointments);
-      migrated += appointments.length;
+
+    final existingCloudAppointments = await cloudRepo.loadAppointments();
+    final validAppointmentIds =
+        existingCloudAppointments.map((a) => a.id).toSet();
+
+    final remappedAppointments = localAppointments
+        .where((a) => validPatientIds.contains(a.patientId))
+        .map((a) {
+      if (a.doctorId.isEmpty || !validMemberIds.contains(a.doctorId)) {
+        return a.copyWith(
+          doctorId: resolvedDoctorId,
+          doctorName: resolvedDoctorName,
+        );
+      }
+      return a;
+    }).toList();
+
+    if (remappedAppointments.isNotEmpty) {
+      await cloudRepo.saveAppointments(remappedAppointments);
+      validAppointmentIds.addAll(remappedAppointments.map((a) => a.id));
+      migrated += remappedAppointments.length;
     }
-    for (final payment in payments) {
-      await cloudRepo.upsertPayment(payment);
+
+    for (final payment in localPayments) {
+      if (!validPatientIds.contains(payment.patientId)) continue;
+      var remapped = payment;
+      if (remapped.doctorId.isEmpty ||
+          !validMemberIds.contains(remapped.doctorId)) {
+        remapped = remapped.copyWith(
+          doctorId: resolvedDoctorId,
+          doctorName: resolvedDoctorName,
+        );
+      }
+      if (remapped.appointmentId != null &&
+          !validAppointmentIds.contains(remapped.appointmentId)) {
+        remapped = remapped.copyWith(clearAppointmentId: true);
+      }
+      await cloudRepo.upsertPayment(remapped);
       migrated += 1;
     }
+
     return migrated;
   }
 }

@@ -66,27 +66,22 @@ async function sendMetaTemplate(params: {
   dateText: string;
   timeText: string;
 }) {
-  const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN");
-  const phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
+  const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN")?.trim();
+  const phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")?.trim();
   if (!token || !phoneNumberId) {
     throw new Error(
       "Faltan los secretos WHATSAPP_ACCESS_TOKEN o WHATSAPP_PHONE_NUMBER_ID en Supabase.",
     );
   }
 
-  const url = `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      messaging_product: "whatsapp",
-      to: params.phone,
-      type: "template",
-      template: {
-        name: params.templateName,
+  const isHelloWorld = params.templateName.trim() === "hello_world";
+  const templateBody = isHelloWorld
+    ? {
+        name: "hello_world",
+        language: { code: "en_US" },
+      }
+    : {
+        name: params.templateName.trim(),
         language: { code: "es" },
         components: [
           {
@@ -100,14 +95,37 @@ async function sendMetaTemplate(params: {
             ],
           },
         ],
-      },
+      };
+
+  const url = `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      to: params.phone,
+      type: "template",
+      template: templateBody,
     }),
   });
 
   const payload = await response.json();
   if (!response.ok) {
-    throw new Error(
+    const errCode = payload?.error?.code;
+    const errMessage = String(
       payload?.error?.message ?? `Meta Graph API error (${response.status})`,
+    );
+    if (errCode === 190 || errMessage.toLowerCase().includes("authentication")) {
+      throw new Error(
+        `Token de WhatsApp vencido o inválido (Meta error ${errCode ?? response.status}). ` +
+          `Genera un token nuevo en Meta Developers y actualízalo en Supabase Secrets -> WHATSAPP_ACCESS_TOKEN.`,
+      );
+    }
+    throw new Error(
+      errCode ? `Meta error ${errCode}: ${errMessage}` : errMessage,
     );
   }
   const messageId = payload?.messages?.[0]?.id as string | undefined;
@@ -204,43 +222,59 @@ Deno.serve(async (req) => {
         );
       }
 
-      const { messageId, payload } = await sendMetaTemplate({
-        phone: toPhone,
-        templateName: clinic?.whatsapp_template_name ?? "cita_recordatorio",
-        patientName: appt.patient_name.split(" ")[0] || appt.patient_name,
-        clinicName: clinic?.name ?? "Consultorio Odontológico",
-        treatment: appt.treatment,
-        dateText: formatDateEs(appt.start_time),
-        timeText: formatTimeEs(appt.start_time),
-      });
+      try {
+        const { messageId, payload } = await sendMetaTemplate({
+          phone: toPhone,
+          templateName: clinic?.whatsapp_template_name ?? "cita_recordatorio",
+          patientName: appt.patient_name.split(" ")[0] || appt.patient_name,
+          clinicName: clinic?.name ?? "Consultorio Odontológico",
+          treatment: appt.treatment,
+          dateText: formatDateEs(appt.start_time),
+          timeText: formatTimeEs(appt.start_time),
+        });
 
-      await admin
-        .from("appointments")
-        .update({
-          status: appt.status === "pending" ? "reminderSent" : appt.status,
-          reminder_sent_at: new Date().toISOString(),
-          whatsapp_message_id: messageId ?? null,
-        })
-        .eq("id", appt.id);
+        await admin
+          .from("appointments")
+          .update({
+            status: appt.status === "pending" ? "reminderSent" : appt.status,
+            reminder_sent_at: new Date().toISOString(),
+            whatsapp_message_id: messageId ?? null,
+          })
+          .eq("id", appt.id);
 
-      await admin.from("whatsapp_logs").insert({
-        clinic_id: appt.clinic_id,
-        appointment_id: appt.id,
-        direction: "outbound",
-        phone: toPhone,
-        message_id: messageId ?? null,
-        status: "sent",
-        payload,
-      });
-
-      return new Response(
-        JSON.stringify({
-          success: true,
-          message: `Recordatorio enviado por WhatsApp API a ${appt.patient_name}.`,
+        await admin.from("whatsapp_logs").insert({
+          clinic_id: appt.clinic_id,
+          appointment_id: appt.id,
+          direction: "outbound",
+          phone: toPhone,
           message_id: messageId ?? null,
-        }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+          status: "sent",
+          payload,
+        });
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            message: `Recordatorio enviado por WhatsApp API a ${appt.patient_name}.`,
+            message_id: messageId ?? null,
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        await admin.from("whatsapp_logs").insert({
+          clinic_id: appt.clinic_id,
+          appointment_id: appt.id,
+          direction: "outbound",
+          phone: toPhone,
+          status: "error",
+          payload: { error: msg },
+        });
+        return new Response(
+          JSON.stringify({ success: false, message: msg }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
     }
 
     // MODO 2: Envío masivo automático invocado por pg_cron.

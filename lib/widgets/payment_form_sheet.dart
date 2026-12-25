@@ -211,6 +211,10 @@ class _PaymentFormSheetState extends State<PaymentFormSheet> {
             content: Text(
               widget.controller.storageError ??
                   'No se pudo guardar el pago. Intenta con una captura más liviana.',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         );
