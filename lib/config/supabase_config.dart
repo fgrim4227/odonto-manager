@@ -17,15 +17,15 @@ class SupabaseConfig {
   static const String _urlKey = 'cloud_supabase_url';
   static const String _anonKeyKey = 'cloud_supabase_anon_key';
 
-  /// Valores públicos del proyecto Supabase `agenda-odontologica` (seguros con RLS).
-  /// También se pueden sobreescribir con `--dart-define=SUPABASE_URL=...`.
+  /// Valores opcionales por entorno (--dart-define=SUPABASE_URL=... y --dart-define=SUPABASE_ANON_KEY=...).
+  /// También se pueden configurar desde la pantalla de Sincronización en la nube.
   static const String _envUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://sfrrlebimoljoxqamjat.supabase.co',
+    defaultValue: '',
   );
   static const String _envAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'sb_publishable_sQN5cUpr4P_OGQhV_s_OPA_I48iS_OS',
+    defaultValue: '',
   );
 
   final String url;
